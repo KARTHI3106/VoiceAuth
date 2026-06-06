@@ -1,0 +1,79 @@
+# =============================================================================
+# VoiceAuth API - Docker Compose (Development)
+# =============================================================================
+version: "3.9"
+
+services:
+  # ---------------------------------------------------------------------------
+  # VoiceAuth API
+  # ---------------------------------------------------------------------------
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: voiceauth-api
+    ports:
+      - "8000:8000"
+    environment:
+      - APP_NAME=VoiceAuth API
+      - APP_VERSION=1.0.0
+      - DEBUG=false
+      - HOST=0.0.0.0
+      - PORT=8000
+      - API_KEYS=${API_KEYS:-sk_test_development_key_12345}
+      - CORS_ORIGINS=http://localhost:3000,http://localhost:8000
+      - MODEL_NAME=facebook/wav2vec2-base
+      - MODEL_PATH=/app/models
+      - DEVICE=auto
+      - REDIS_URL=redis://redis:6379
+      - LOG_LEVEL=INFO
+      - LOG_FORMAT=json
+    volumes:
+      - ./models:/app/models:ro
+      - ./logs:/app/logs
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    networks:
+      - voiceauth-network
+
+  # ---------------------------------------------------------------------------
+  # Redis (Rate Limiting & Caching)
+  # ---------------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: voiceauth-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - voiceauth-network
+
+# =============================================================================
+# Volumes
+# =============================================================================
+volumes:
+  redis-data:
+    driver: local
+
+# =============================================================================
+# Networks
+# =============================================================================
+networks:
+  voiceauth-network:
+    driver: bridge

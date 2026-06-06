@@ -1,0 +1,40 @@
+# =============================================================================
+# VoiceAuth API - Hugging Face Spaces Dockerfile
+# =============================================================================
+# Optimized for Hugging Face Spaces (Port 7860)
+
+# Stage 1: Builder
+FROM python:3.11-slim AS builder
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential && rm -rf /var/lib/apt/lists/*
+RUN python -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+COPY requirements.txt .
+RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir -r requirements.txt
+
+# Stage 2: Production
+FROM python:3.11-slim AS production
+
+# Install runtime dependencies (ffmpeg is crucial)
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg libsndfile1 curl && rm -rf /var/lib/apt/lists/*
+
+# Create non-root user (HF requires specific user sometimes, but 1000 is usually safe. 
+# HF Spaces run as 1000 by default)
+RUN useradd --create-home --uid 1000 appuser
+
+COPY --from=builder /opt/venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+
+WORKDIR /app
+COPY --chown=appuser:appuser . .
+
+# Create cache dirs
+RUN mkdir -p /app/models /app/logs && chown -R appuser:appuser /app
+
+USER appuser
+
+# Hugging Face Spaces expects port 7860
+ENV PORT=7860
+EXPOSE 7860
+
+# Run uvicorn on port 7860
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "7860"]

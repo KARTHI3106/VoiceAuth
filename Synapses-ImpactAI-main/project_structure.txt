@@ -1,0 +1,48 @@
+VoiceAuth - AI Voice Detection API
+===================================
+Complete Folder & File Structure
+
+voiceauth/
+│
+├── README.md                           # Project overview & quick start
+├── LICENSE                             # MIT License
+├── .gitignore                          # Git ignore patterns
+├── .env.example                        # Environment template
+├── .pre-commit-config.yaml             # Pre-commit hooks config
+├── docker-compose.yml                  # Development containers
+├── docker-compose.prod.yml             # Production containers
+├── Dockerfile                          # API container image
+├── Makefile                            # Common commands
+├── pyproject.toml                      # Project metadata & tool config
+├── requirements.txt                    # Production dependencies
+├── requirements-dev.txt                # Development dependencies
+│
+├── app/                                # Main application package
+│   ├── __init__.py                     # Package init with version
+│   ├── main.py                         # FastAPI application entry
+│   ├── config.py                       # Pydantic settings configuration
+│   │
+│   ├── api/                            # API layer
+│   │   ├── __init__.py
+│   │   │
+│   │   ├── routes/                     # API route handlers
+│   │   │   ├── __init__.py
+│   │   │   ├── voice_detection.py      # POST /api/voice-detection
+│   │   │   └── health.py               # Health check endpoints
+│   │   │
+│   │   ├── middleware/                 # Request/response middleware
+│   │   │   ├── __init__.py
+│   │   │   ├── auth.py                 # API key authentication
+│   │   │   ├── rate_limiter.py         # Request rate limiting
+│   │   │   ├── error_handler.py        # Global error handlers
+│   │   │   └── logging.py              # Request logging middleware
+│   │   │
+│   │   └── dependencies.py             # FastAPI dependency injection
+│   │
+│   ├── models/                         # Pydantic data models
+│   │   ├── __init__.py
+│   │   ├── enums.py                    # Enums: Language, Classification
+│   │   ├── request.py                  # Request schemas
+│   │   └── response.py                 # Response schemas
+│   │
+│   
